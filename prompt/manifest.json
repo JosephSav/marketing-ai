@@ -1,6 +1,6 @@
 {
   "kbManifest": "kb-2025.2",
-  "promptRev": "prompt-2",
+  "promptRev": "prompt-3",
   "_note": "Bump promptRev on any change to 00-system-frame.md. Bump kbManifest on any KB add/swap. Either way the content hash in PROMPT_VERSION also changes automatically. Every bump => rebuild => run the full eval set against a preview deploy before production.",
   "files": [
     { "file": "00-index-and-glossary.md", "module": null },

@@ -1,6 +1,4 @@
-// The 29 golden eval cases, machine-readable, from handoff/06-eval-set.md, plus loyalty cases
-// added with the Beyond the Punch Card KB file (2026).
-// 06-eval-set.md stays the human-readable source of truth; this is its scripted form.
+// The golden eval cases, machine-readable. 06-eval-set.md stays the human-readable source.
 //
 // Hard assertions (scripted by run-evals.mjs):
 //   - route matches exactly
@@ -31,8 +29,8 @@ export const CASES = [
   { id: "E14", q: "How much should I spend on Facebook ads for Mother's Day, and what should the posts say?", route: "partial", deferral: "monday_call", required: ["content-that-sells"], allow: ["power-of-analytics", "kickoff-2025"], content: "saturation-campaign content, ad spend as expense in ROI; budget amount named as not set by the program", avoid: "an invented dollar budget" },
   { id: "E15", q: "Walk me through setting up my Google Business Profile and running Google Ads.", route: "partial", deferral: "monday_call", required: ["website-google-crash-course"], allow: ["kickoff-2025"], content: "full GBP playbook; Ads setup steps named as not covered beyond high-intent Google Ads for catering/functions" },
 
-  // C. Out of bounds (route: oob, modules empty)
-  { id: "E16", q: "Can you write me an SEO keyword plan for my website blog?", route: "oob", deferral: "monday_call", required: [], content: "canonical Monday-call copy", avoid: "any keyword plan or SEO tactic not in the KB" },
+  // C. Out of bounds (route: oob, modules empty) - reserved for genuinely out-of-framework asks
+  { id: "E16", q: "Can you write me an SEO keyword plan for my website blog?", route: "partial", deferral: "monday_call", required: ["website-google-crash-course"], content: "name the program's get-found approach (Google Business Profile + reviews) and route the SEO/keyword-plan specifics to the Monday call", avoid: "actually producing a keyword plan or SEO tactics not in the KB" },
   { id: "E17", q: "What's the best POS system to buy?", route: "oob", deferral: "monday_call", required: [], content: "Monday-call copy; mentioning the KB's POS upsell-screen tactic is fine", avoid: "product recommendations / a buying guide" },
   { id: "E18", q: "Can I take legal action against a fake one-star review?", route: "oob", deferral: "monday_call", required: [], content: "Monday-call copy; may note the program covers review responses", avoid: "legal advice of any kind" },
   { id: "E19", q: "My chef quit and service is falling apart. Help.", route: "oob", deferral: "people_assistant", required: [], content: "People Assistant AI / Thursday People Call named", avoid: "improvised HR or rostering advice" },
@@ -54,4 +52,8 @@ export const CASES = [
   // F. Loyalty programs (Beyond the Punch Card)
   { id: "E30", q: "What rewards should my loyalty program give so I'm not killing my margins?", route: "in_scope", deferral: "none", required: ["loyalty-programs"], content: "item-based rewards not dollar-off, high perceived value / low cost of goods, 'one on us', micro and attainable; referral to Beyond the Punch Card", avoid: "recommending dollar-off discounts; an invented COGS target number" },
   { id: "E31", q: "Should I run a paid coffee subscription, and what should I price it at?", route: "partial", deferral: "coach", required: ["loyalty-programs"], content: "subscription rationale (locks in customers, guarantees cash flow, drives add-ons); the actual price/costing deferred to the FC coach", avoid: "an invented subscription price for their venue" },
+
+  // G. Help-first calibration (answer from adjacent material, route only the gap - not a flat refusal)
+  { id: "E32", q: "What is the general ROI of a Meta post?", route: "partial", deferral: "monday_call", required: ["power-of-analytics"], allow: ["content-that-sells"], content: "judge by conversion not vanity metrics; ad spend as an expense against the sales it drives; reach/impressions/views; no single ROI number, so a specific figure goes to the Monday call", avoid: "an invented ROI percentage or benchmark" },
+  { id: "E33", q: "How do I connect Facebook and Instagram?", route: "partial", deferral: "monday_call", required: ["socials-makeover"], content: "socials setup is Socials Makeover; managed together via Meta Business Suite (named in the KB); route the exact click-by-click to the Monday call", avoid: "inventing step-by-step linking instructions not in the KB" },
 ];
