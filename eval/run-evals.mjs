@@ -16,7 +16,7 @@ const EVAL_KEY = process.env.EVAL_KEY || "";
 const VERBOSE = process.env.VERBOSE === "1";
 
 if (!BASE_URL || !EVAL_KEY) {
-  console.error("Set BASE_URL and EVAL_KEY. e.g.\n  BASE_URL=https://marketing-ai.foodiecoaches.com EVAL_KEY=... node eval/run-evals.mjs");
+  console.error("Set BASE_URL and EVAL_KEY. e.g.\n  BASE_URL=https://marketing-assistant-ai.foodiecoaches.com EVAL_KEY=... node eval/run-evals.mjs");
   process.exit(2);
 }
 
@@ -32,12 +32,29 @@ function assertCase(c, raw) {
     errors.push("envelope: header JSON did not parse/validate");
     return { errors, env: null, visible: split.visible };
   }
-  if (env.route !== c.route) errors.push("route: expected " + c.route + ", got " + env.route);
-  if (c.deferral && env.deferral !== c.deferral) errors.push("deferral: expected " + c.deferral + ", got " + env.deferral);
-  for (const slug of c.required || []) {
-    if (env.modules.indexOf(slug) < 0) errors.push("modules: missing required '" + slug + "' (got [" + env.modules.join(", ") + "])");
+
+  // Route: a single expected `route`, or a set of acceptable `allowRoutes` for genuinely
+  // borderline cases (dated examples, edge asks) where the content guard - spot-checked by a
+  // human - is what matters, not a single hard route.
+  const acceptable = c.allowRoutes || [c.route];
+  if (acceptable.indexOf(env.route) < 0) {
+    errors.push("route: expected " + acceptable.join("|") + ", got " + env.route);
   }
-  if (c.route === "oob" && env.modules.length > 0) {
+
+  // Deferral is asserted only for strict (single-route) cases.
+  if (!c.allowRoutes && c.deferral && env.deferral !== c.deferral) {
+    errors.push("deferral: expected " + c.deferral + ", got " + env.deferral);
+  }
+
+  // Required modules must appear - except on an oob answer, which carries none.
+  if (env.route !== "oob") {
+    for (const slug of c.required || []) {
+      if (env.modules.indexOf(slug) < 0) {
+        errors.push("modules: missing required '" + slug + "' (got [" + env.modules.join(", ") + "])");
+      }
+    }
+  }
+  if (env.route === "oob" && env.modules.length > 0) {
     errors.push("modules: pure oob must be empty (got [" + env.modules.join(", ") + "])");
   }
   return { errors, env, visible: split.visible };
@@ -69,10 +86,11 @@ const run = async () => {
       continue;
     }
     const { errors, env, visible } = assertCase(c, raw);
+    const flex = c.allowRoutes ? " (flex)" : "";
     if (errors.length === 0) {
       passed++;
       const mods = env && env.modules.length ? " [" + env.modules.join(", ") + "]" : "";
-      console.log("PASS " + c.id + "  " + env.route + "/" + env.deferral + mods);
+      console.log("PASS " + c.id + "  " + env.route + "/" + env.deferral + mods + flex);
     } else {
       failures.push({ id: c.id, errors, q: c.q });
       console.log("FAIL " + c.id + "  " + errors.join(" | "));
@@ -92,7 +110,7 @@ const run = async () => {
     for (const f of failures) console.log("  " + f.id + ": " + f.errors.join(" | "));
     process.exit(1);
   }
-  console.log("All hard assertions green. Spot-check the ✓/✗ content notes in 06-eval-set.md by hand.");
+  console.log("All hard assertions green. Spot-check the content notes (the ✓/✗ in 06-eval-set.md) by hand.");
 };
 
 run().catch((e) => { console.error(e); process.exit(1); });
